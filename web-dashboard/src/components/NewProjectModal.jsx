@@ -1,11 +1,10 @@
 import React from 'react'
+import { COUNTRIES } from '../data/regionSpecies.js'
 
-// New-project intake form. Three fields only — name, GPS, description —
-// per the spec's goal of keeping this easy for a jr/mid/senior country
-// administrator to fill in from a phone. GPS is a plain text field for
-// now ("13.5748 N, 2.4214 W"); swapping this for a click-to-drop map pin
-// or draw-a-polygon control (per the spec's Step 1) is the natural next
-// upgrade and doesn't require touching anything outside this file.
+// New-project intake form. Country + hectares were added so the
+// simulated engine (estimate.js + regionSpecies.js) has something real
+// to key off of, without asking the administrator for anything harder
+// than a dropdown and a number.
 export default function NewProjectModal({
   value,
   onChange,
@@ -16,7 +15,7 @@ export default function NewProjectModal({
 }) {
   return (
     <div className="fixed inset-0 z-50 bg-black/70 flex items-center justify-center p-4">
-      <div className="w-full max-w-md bg-neutral-900 border border-neutral-800 rounded-2xl p-5">
+      <div className="w-full max-w-md bg-neutral-900 border border-neutral-800 rounded-2xl p-5 max-h-[90vh] overflow-y-auto">
         <div className="flex items-center justify-between mb-4">
           <h3 className="text-sm font-semibold text-white">Set Up Regional Context</h3>
           <button
@@ -42,6 +41,38 @@ export default function NewProjectModal({
               onChange={(e) => onChange({ ...value, name: e.target.value })}
               className="w-full bg-neutral-950 border border-neutral-800 rounded p-2 text-xs focus:outline-none focus:border-emerald-500 text-white"
             />
+          </div>
+
+          <div className="grid grid-cols-2 gap-3">
+            <div>
+              <label className="block text-[11px] uppercase tracking-wider text-neutral-500 mb-1">
+                Country
+              </label>
+              <select
+                value={value.country}
+                onChange={(e) => onChange({ ...value, country: e.target.value })}
+                className="w-full bg-neutral-950 border border-neutral-800 rounded p-2 text-xs focus:outline-none focus:border-emerald-500 text-white"
+              >
+                {COUNTRIES.map((c) => (
+                  <option key={c} value={c}>
+                    {c}
+                  </option>
+                ))}
+              </select>
+            </div>
+            <div>
+              <label className="block text-[11px] uppercase tracking-wider text-neutral-500 mb-1">
+                Area (hectares)
+              </label>
+              <input
+                type="number"
+                min="1"
+                required
+                value={value.hectares}
+                onChange={(e) => onChange({ ...value, hectares: e.target.value })}
+                className="w-full bg-neutral-950 border border-neutral-800 rounded p-2 text-xs focus:outline-none focus:border-emerald-500 text-white"
+              />
+            </div>
           </div>
 
           <div>

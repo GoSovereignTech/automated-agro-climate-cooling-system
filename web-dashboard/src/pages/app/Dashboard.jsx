@@ -3,7 +3,7 @@ import { Wind, Download, ArrowUpRight } from 'lucide-react'
 import ProjectSidebar from '../../components/ProjectSidebar.jsx'
 import NewProjectModal from '../../components/NewProjectModal.jsx'
 import AnalyticalPanel from '../../components/AnalyticalPanel.jsx'
-import CadView from '../../components/CadView.jsx'
+import BeforeAfterPanel from '../../components/BeforeAfterPanel.jsx'
 
 const INITIAL_PROJECTS = [
   {
@@ -11,6 +11,8 @@ const INITIAL_PROJECTS = [
     name: 'Mopti Sector-B Prototype',
     desc: '480-hectare reference layout optimized for Harmattan reversals.',
     gps: '14.4974 N, 4.1944 W',
+    country: 'Mali',
+    hectares: 480,
     status: 'Optimized',
   },
   {
@@ -18,14 +20,12 @@ const INITIAL_PROJECTS = [
     name: 'Tahoua Community Forest',
     desc: 'High-friction mitigation zone with dedicated transhumance grazing path.',
     gps: '14.8888 N, 5.2667 E',
+    country: 'Niger',
+    hectares: 260,
     status: 'Draft',
   },
 ]
 
-// Mocked step sequence for the "harvest satellite data" flow. Each label
-// is a real source named in the spec — replace this timeout chain with
-// the actual API calls (SRTM / Copernicus / SoilGrids) when the backend
-// is ready; the UI (isHarvesting + harvestStep) doesn't need to change.
 const HARVEST_STEPS = [
   'Querying NASA SRTM digital elevation models…',
   'Harvesting Copernicus wind rose history…',
@@ -33,13 +33,15 @@ const HARVEST_STEPS = [
   'Synthesizing venturi microclimate paths…',
 ]
 
+const EMPTY_FORM = { name: '', desc: '', gps: '', country: 'Mali', hectares: '480' }
+
 export default function Dashboard({ onExit }) {
   const [projects, setProjects] = useState(INITIAL_PROJECTS)
   const [selectedProjectId, setSelectedProjectId] = useState(INITIAL_PROJECTS[0].id)
-  const [activeTab, setActiveTab] = useState('analytical') // 'analytical' | 'cad'
+  const [activeTab, setActiveTab] = useState('analytical') // 'analytical' | 'design'
 
   const [isCreating, setIsCreating] = useState(false)
-  const [newProject, setNewProject] = useState({ name: '', desc: '', gps: '' })
+  const [newProject, setNewProject] = useState(EMPTY_FORM)
   const [isHarvesting, setIsHarvesting] = useState(false)
   const [harvestStep, setHarvestStep] = useState('')
 
@@ -60,13 +62,15 @@ export default function Dashboard({ onExit }) {
               name: newProject.name || 'Unnamed Site Area',
               desc: newProject.desc || 'Automated satellite landscape layout.',
               gps: newProject.gps || '12.3714 N, 1.5197 W',
+              country: newProject.country || 'Mali',
+              hectares: Number(newProject.hectares) || 480,
               status: 'Optimized',
             }
             setProjects((prev) => [...prev, created])
             setSelectedProjectId(id)
             setIsHarvesting(false)
             setIsCreating(false)
-            setNewProject({ name: '', desc: '', gps: '' })
+            setNewProject(EMPTY_FORM)
             setActiveTab('analytical')
           }, 900)
         }
@@ -95,7 +99,7 @@ export default function Dashboard({ onExit }) {
           <div className="flex items-start justify-between mb-6">
             <div>
               <p className="text-xs uppercase tracking-wider text-neutral-500 mb-1">
-                Target Microclimate Zone
+                Target Microclimate Zone · {currentProject.country}
               </p>
               <h2 className="text-2xl font-serif text-white">{currentProject.name}</h2>
             </div>
@@ -112,7 +116,7 @@ export default function Dashboard({ onExit }) {
           )}
 
           <div className="flex items-center gap-2 mb-6 border-b border-neutral-800/80">
-            {['analytical', 'cad'].map((tab) => (
+            {['analytical', 'design'].map((tab) => (
               <button
                 key={tab}
                 onClick={() => setActiveTab(tab)}
@@ -122,7 +126,7 @@ export default function Dashboard({ onExit }) {
                     : 'border-transparent text-neutral-500 hover:text-neutral-300'
                 }`}
               >
-                {tab === 'analytical' ? 'Analytical Calculator' : 'Geometric Site CAD'}
+                {tab === 'analytical' ? 'Analytical Calculator' : 'Before / After Design'}
               </button>
             ))}
           </div>
@@ -130,7 +134,7 @@ export default function Dashboard({ onExit }) {
           {activeTab === 'analytical' ? (
             <AnalyticalPanel project={currentProject} />
           ) : (
-            <CadView />
+            <BeforeAfterPanel project={currentProject} />
           )}
         </main>
       </div>

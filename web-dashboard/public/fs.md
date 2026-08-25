@@ -1,0 +1,13 @@
+assets
+docs
+firmware
+hardware
+web-dashboard
+  node_modules
+  public
+    raptor-hero.jpg
+  src
+    components
+    lib
+        storage.js
+        trilateration.js
